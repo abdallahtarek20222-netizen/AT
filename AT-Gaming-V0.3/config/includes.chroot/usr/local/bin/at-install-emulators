@@ -1,0 +1,170 @@
+#!/usr/bin/env python3
+"""Download emulators and libretro cores from their official release pages.
+
+  at-install-emulators --user            install for the current user (needs internet)
+  at-install-emulators --system --build  used by the ISO build hook (never fails the build)
+  at-install-emulators --list            show what can be installed
+
+Nothing copyrighted (BIOS, firmware, keys, games) is downloaded.
+"""
+import argparse
+import io
+import json
+import os
+import re
+import shutil
+import sys
+import tempfile
+import time
+import urllib.error
+import urllib.request
+import zipfile
+from pathlib import Path
+
+UA = {"User-Agent": "AT-Gaming-installer/0.3"}
+API = "https://api.github.com/repos/{repo}/releases?per_page=25"
+CORE_URL = "https://buildbot.libretro.com/nightly/linux/x86_64/latest/{core}_libretro.so.zip"
+
+# name -> (github repo, [(installed name, asset regex)])
+GITHUB = {
+    "shadps4": ("shadps4-emu/shadPS4", [
+        ("shadps4", r"(?i)^(?!.*(win|mac|osx)).*sdl.*\.(zip|appimage)$"),
+        ("shadps4-qt", r"(?i)^(?!.*(win|mac|osx)).*qt.*\.(zip|appimage)$"),
+    ]),
+    "rpcs3": ("RPCS3/rpcs3-binaries-linux", [("rpcs3", r"(?i)^rpcs3.*linux64\.appimage$")]),
+    "pcsx2": ("PCSX2/pcsx2", [("pcsx2-qt", r"(?i)linux-appimage-x64-qt\.appimage$")]),
+}
+CORES = ["pcsx_rearmed", "ppsspp", "fceumm", "snes9x", "mupen64plus_next", "mgba"]
+
+
+def log(msg):
+    print("[at-install]", msg, flush=True)
+
+
+def fetch(url, retries=3):
+    headers = dict(UA)
+    tok = os.environ.get("GITHUB_TOKEN")
+    if tok and "api.github.com" in url:
+        headers["Authorization"] = "Bearer " + tok
+    last = None
+    for i in range(retries):
+        try:
+            req = urllib.request.Request(url, headers=headers)
+            with urllib.request.urlopen(req, timeout=60) as r:
+                return r.read()
+        except Exception as e:  # network errors are expected; retry
+            last = e
+            time.sleep(2 * (i + 1))
+    raise RuntimeError(f"download failed: {url}: {last}")
+
+
+def install_file(data, dest: Path, mode):
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=str(dest.parent))
+    with os.fdopen(fd, "wb") as f:
+        f.write(data)
+    os.chmod(tmp, mode)
+    os.replace(tmp, dest)
+
+
+def pick_assets(repo, wanted):
+    """First release (pre-releases included) that has an asset for every wanted pattern."""
+    releases = json_load(fetch(API.format(repo=repo)))
+    for rel in releases:
+        if rel.get("draft"):
+            continue
+        found = {}
+        for name, rx in wanted:
+            a = next((a for a in rel.get("assets", []) if re.search(rx, a["name"])), None)
+            if a:
+                found[name] = a
+        if found:
+            return rel.get("tag_name", "?"), found
+    raise RuntimeError("no matching release asset found")
+
+
+def json_load(b):
+    return json.loads(b.decode("utf-8"))
+
+
+def extract_appimage(asset_name, data):
+    if asset_name.lower().endswith(".appimage"):
+        return data
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        for n in z.namelist():
+            if n.lower().endswith(".appimage"):
+                return z.read(n)
+    raise RuntimeError("zip contains no .AppImage")
+
+
+def install_github(key, prefix, installed):
+    repo, wanted = GITHUB[key]
+    tag, assets = pick_assets(repo, wanted)
+    for name, a in assets.items():
+        log(f"{name}: {a['name']} ({a['size'] // 1048576} MB) from {repo} {tag}")
+        data = extract_appimage(a["name"], fetch(a["browser_download_url"]))
+        install_file(data, prefix / "emulators" / name, 0o755)
+        installed[name] = {"version": tag, "asset": a["name"], "source": a["browser_download_url"]}
+
+
+def install_core(core, prefix, installed):
+    log(f"core {core}")
+    data = fetch(CORE_URL.format(core=core))
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        member = f"{core}_libretro.so"
+        install_file(z.read(member), prefix / "cores" / member, 0o644)
+    installed["core:" + core] = {"source": CORE_URL.format(core=core)}
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    g = ap.add_mutually_exclusive_group()
+    g.add_argument("--user", action="store_true", help="install under ~/.local/share/at-gaming (default)")
+    g.add_argument("--system", action="store_true", help="install under /opt/at-gaming")
+    ap.add_argument("--prefix", help="custom install prefix")
+    ap.add_argument("--only", help="comma separated names, see --list")
+    ap.add_argument("--build", action="store_true", help="ISO build mode: always exit 0")
+    ap.add_argument("--list", action="store_true")
+    args = ap.parse_args()
+
+    names = list(GITHUB) + ["core:" + c for c in CORES]
+    if args.list:
+        print("\n".join(names))
+        return 0
+    if args.prefix:
+        prefix = Path(args.prefix)
+    elif args.system:
+        prefix = Path("/opt/at-gaming")
+    else:
+        prefix = Path(os.environ.get("AT_HOME") or Path.home()) / ".local" / "share" / "at-gaming"
+    only = set(args.only.split(",")) if args.only else None
+
+    manifest = prefix / "installed.json"
+    try:
+        installed = json.loads(manifest.read_text())
+    except Exception:
+        installed = {}
+
+    failures = []
+    for n in names:
+        if only and n not in only and n.replace("core:", "") not in only:
+            continue
+        try:
+            if n.startswith("core:"):
+                install_core(n[5:], prefix, installed)
+            else:
+                install_github(n, prefix, installed)
+        except Exception as e:
+            failures.append(n)
+            log(f"FAILED {n}: {e}")
+    prefix.mkdir(parents=True, exist_ok=True)
+    manifest.write_text(json.dumps(installed, indent=2))
+
+    log(f"done: {len(installed)} component(s) installed, {len(failures)} failed" + (": " + ", ".join(failures) if failures else ""))
+    if failures:
+        log("Check your internet connection and run: at-install-emulators --user")
+    return 0 if (args.build or not failures) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

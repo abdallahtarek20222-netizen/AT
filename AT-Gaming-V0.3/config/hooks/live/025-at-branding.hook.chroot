@@ -1,0 +1,67 @@
+#!/bin/sh
+# Product identity: nothing the user sees should show the underlying distribution or kernel name.
+
+# ---- system identity (login prompt, tools that print the system name, boot loader entries) ----
+rm -f /etc/os-release
+cat > /etc/os-release <<'EOF'
+PRETTY_NAME="AT Gaming"
+NAME="AT Gaming"
+VERSION_ID="0.3"
+VERSION="0.3"
+VERSION_CODENAME=trixie
+ID=debian
+EOF
+printf 'AT Gaming \\n \\l\n\n' > /etc/issue
+printf 'AT Gaming\n' > /etc/issue.net
+: > /etc/motd
+echo atgaming > /etc/hostname
+
+# ---- boot loader of the installed system: hidden menu, product name ----
+touch /etc/default/grub
+sed -i -e '/^GRUB_TIMEOUT/d' -e '/^GRUB_DISTRIBUTOR/d' /etc/default/grub
+cat >> /etc/default/grub <<'EOF'
+GRUB_TIMEOUT_STYLE=hidden
+GRUB_TIMEOUT=0
+GRUB_DISTRIBUTOR="AT Gaming"
+EOF
+
+# ---- installer (Calamares): own branding instead of the distribution's ----
+SRC="$(find /etc/calamares /usr/share/calamares -name branding.desc 2>/dev/null | head -n 1)"
+if [ -z "$SRC" ]; then
+  echo "[at-gaming] WARNING: Calamares is not installed in this build: there will be NO 'Install to Disk'."
+  exit 0
+fi
+SRCDIR="$(dirname "$SRC")"
+DST="$(dirname "$SRCDIR")/atgaming"
+rm -rf "$DST"
+cp -a "$SRCDIR" "$DST"
+D="$DST/branding.desc"
+
+set_key() { sed -i "s|^\([[:space:]]*$1:\).*|\1 \"$2\"|" "$D"; }
+set_key productName "AT Gaming"
+set_key shortProductName "AT Gaming"
+set_key version "0.3"
+set_key shortVersion "0.3"
+set_key versionedName "AT Gaming 0.3"
+set_key shortVersionedName "AT Gaming 0.3"
+set_key bootloaderEntryName "AT Gaming"
+for k in productUrl supportUrl knownIssuesUrl releaseNotesUrl donateUrl; do set_key "$k" ""; done
+sed -i "s|^\([[:space:]]*componentName:\).*|\1 atgaming|" "$D"
+set_key sidebarBackground "#0a1438"
+set_key sidebarText "#ffffff"
+set_key sidebarTextSelect "#2a86ff"
+
+val() { sed -n "s|^[[:space:]]*$1:[[:space:]]*[\"']\{0,1\}\([^\"' #]*\).*|\1|p" "$D" | head -n 1; }
+for pair in productLogo:logo.png productIcon:icon.png productWelcome:welcome.png; do
+  key="${pair%%:*}"; img="${pair##*:}"; f="$(val "$key")"
+  [ -n "$f" ] && cp "/usr/share/at-gaming/calamares/$img" "$DST/$f"
+done
+SHOW="$(val slideshow)"
+case "$SHOW" in *.qml) cp /usr/share/at-gaming/calamares/show.qml "$DST/$SHOW" ;; esac
+
+for S in $(find /etc/calamares -name settings.conf 2>/dev/null); do
+  sed -i 's|^\([[:space:]]*branding:\).*|\1 atgaming|' "$S"
+done
+# Any leftover distribution wording in the branding texts.
+grep -rIl -E "Debian|GNU/Linux" "$DST" 2>/dev/null | xargs -r sed -i -e 's/Debian GNU\/Linux/AT Gaming/g' -e 's/Debian/AT Gaming/g'
+exit 0

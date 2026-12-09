@@ -1,0 +1,421 @@
+{
+  "version": "V0.3",
+  "systems": [
+    {
+      "id": "ps4",
+      "name": "PS5 / PS4",
+      "subtitle": "(PlayStation)",
+      "icon": "sony",
+      "kind": "folder",
+      "markers": [
+        "eboot.bin"
+      ],
+      "title_sfo": "sce_sys/param.sfo",
+      "covers": [
+        "sce_sys/icon0.png"
+      ],
+      "launch": [
+        [
+          "shadps4",
+          "-g",
+          "{marker}"
+        ]
+      ],
+      "note": "PS4 games run through shadPS4 (install the game folder first). There is no working PS5 emulator."
+    },
+    {
+      "id": "ps3",
+      "name": "PS3",
+      "subtitle": "(PlayStation 3)",
+      "icon": "sony",
+      "kind": "folder",
+      "extensions": [
+        "iso"
+      ],
+      "markers": [
+        "PS3_GAME/USRDIR/EBOOT.BIN",
+        "USRDIR/EBOOT.BIN"
+      ],
+      "title_sfo": "PS3_GAME/PARAM.SFO",
+      "covers": [
+        "PS3_GAME/ICON0.PNG"
+      ],
+      "launch": [
+        [
+          "rpcs3",
+          "--no-gui",
+          "{path}"
+        ]
+      ]
+    },
+    {
+      "id": "ps2",
+      "name": "PS2",
+      "subtitle": "(PlayStation 2)",
+      "icon": "sony",
+      "extensions": [
+        "iso",
+        "chd",
+        "cso",
+        "gz",
+        "cue",
+        "mdf",
+        "elf"
+      ],
+      "launch": [
+        [
+          "pcsx2-qt",
+          "-batch",
+          "-fullscreen",
+          "--",
+          "{path}"
+        ]
+      ]
+    },
+    {
+      "id": "ps1",
+      "name": "PS1",
+      "subtitle": "(PlayStation 1)",
+      "icon": "sony",
+      "extensions": [
+        "cue",
+        "chd",
+        "pbp",
+        "iso",
+        "m3u",
+        "ccd",
+        "mdf"
+      ],
+      "launch": [
+        [
+          "retroarch",
+          "-f",
+          "-L",
+          "{core:pcsx_rearmed}",
+          "{path}"
+        ]
+      ]
+    },
+    {
+      "id": "psp",
+      "name": "PSP",
+      "subtitle": "(PlayStation Portable)",
+      "icon": "sony",
+      "extensions": [
+        "iso",
+        "cso",
+        "pbp",
+        "elf",
+        "prx"
+      ],
+      "launch": [
+        [
+          "retroarch",
+          "-f",
+          "-L",
+          "{core:ppsspp}",
+          "{path}"
+        ]
+      ]
+    },
+    {
+      "id": "nintendo",
+      "name": "Nintendo",
+      "subtitle": "(NES / SNES / N64)",
+      "icon": "retro",
+      "accent": "red",
+      "dirs": [
+        "nintendo",
+        "nes",
+        "snes",
+        "n64",
+        "gb",
+        "gbc",
+        "gba"
+      ],
+      "cores_by_ext": {
+        "nes": "fceumm",
+        "fds": "fceumm",
+        "sfc": "snes9x",
+        "smc": "snes9x",
+        "z64": "mupen64plus_next",
+        "n64": "mupen64plus_next",
+        "v64": "mupen64plus_next",
+        "gb": "mgba",
+        "gbc": "mgba",
+        "gba": "mgba"
+      },
+      "launch": [
+        [
+          "retroarch",
+          "-f",
+          "-L",
+          "{core}",
+          "{path}"
+        ]
+      ]
+    },
+    {
+      "id": "pc",
+      "name": "PC Games",
+      "subtitle": "(Steam / Windows)",
+      "icon": "pc",
+      "extensions": [
+        "exe",
+        "sh",
+        "AppImage",
+        "desktop"
+      ],
+      "launch": [
+        [
+          "{path}"
+        ]
+      ],
+      "launch_by_ext": {
+        "desktop": [
+          [
+            "gio",
+            "launch",
+            "{path}"
+          ]
+        ],
+        "sh": [
+          [
+            "sh",
+            "{path}"
+          ]
+        ],
+        "exe": [
+          {
+            "argv": [
+              "at-run-windows",
+              "{path}"
+            ],
+            "check": [
+              "sh",
+              "-c",
+              "command -v wine >/dev/null || command -v wine64 >/dev/null"
+            ]
+          }
+        ]
+      },
+      "virtual": [
+        {
+          "title": "Steam",
+          "launch": [
+            [
+              "steam",
+              "-bigpicture"
+            ],
+            {
+              "argv": [
+                "flatpak",
+                "run",
+                "com.valvesoftware.Steam",
+                "-bigpicture"
+              ],
+              "check": [
+                "flatpak",
+                "info",
+                "--user",
+                "com.valvesoftware.Steam"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Lutris",
+          "launch": [
+            [
+              "lutris"
+            ],
+            {
+              "argv": [
+                "flatpak",
+                "run",
+                "net.lutris.Lutris"
+              ],
+              "check": [
+                "flatpak",
+                "info",
+                "--user",
+                "net.lutris.Lutris"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Heroic Games Launcher",
+          "launch": [
+            [
+              "heroic"
+            ],
+            {
+              "argv": [
+                "flatpak",
+                "run",
+                "com.heroicgameslauncher.hgl"
+              ],
+              "check": [
+                "flatpak",
+                "info",
+                "--user",
+                "com.heroicgameslauncher.hgl"
+              ]
+            }
+          ]
+        }
+      ],
+      "note": "Windows .exe files in ~/ROMs/pc run through Wine. For Steam games install Steam from Settings > Install PC Gaming."
+    },
+    {
+      "id": "settings",
+      "name": "Settings",
+      "subtitle": "",
+      "icon": "gear",
+      "builtin": "settings"
+    }
+  ],
+  "settings": [
+    {
+      "id": "wifi",
+      "label": "Wi-Fi & Network",
+      "desc": "Connect to a network",
+      "cmd": [
+        "nm-connection-editor"
+      ]
+    },
+    {
+      "id": "audio",
+      "label": "Audio",
+      "desc": "Volume and output device",
+      "cmd": [
+        "pavucontrol"
+      ]
+    },
+    {
+      "id": "bluetooth",
+      "label": "Bluetooth / Controllers",
+      "desc": "Pair wireless controllers",
+      "cmd": [
+        "blueman-manager"
+      ]
+    },
+    {
+      "id": "pcgaming",
+      "label": "Install PC Gaming",
+      "desc": "Steam, Lutris, Heroic (needs internet)",
+      "cmd": [
+        "xterm",
+        "-fa",
+        "Monospace",
+        "-fs",
+        "12",
+        "-e",
+        "sh",
+        "-c",
+        "at-install-pcgaming; echo; printf 'Press Enter to close...'; read x"
+      ]
+    },
+    {
+      "id": "nvidia",
+      "label": "Install NVIDIA Driver",
+      "desc": "For NVIDIA graphics cards (needs internet)",
+      "cmd": [
+        "xterm",
+        "-fa",
+        "Monospace",
+        "-fs",
+        "12",
+        "-e",
+        "sh",
+        "-c",
+        "at-install-nvidia; echo; printf 'Press Enter to close...'; read x"
+      ]
+    },
+    {
+      "id": "emulators",
+      "label": "Download / Update Emulators",
+      "desc": "Needs internet",
+      "cmd": [
+        "xterm",
+        "-fa",
+        "Monospace",
+        "-fs",
+        "12",
+        "-e",
+        "sh",
+        "-c",
+        "at-install-emulators --user; echo; printf 'Press Enter to close...'; read x"
+      ]
+    },
+    {
+      "id": "install",
+      "label": "Install to Disk",
+      "desc": "Install AT Gaming on this computer",
+      "only_live": true,
+      "requires": "calamares",
+      "cmd": [
+        "sudo",
+        "-E",
+        "calamares"
+      ]
+    },
+    {
+      "id": "hardware",
+      "label": "Hardware Report",
+      "desc": "GPU, Vulkan and emulator status",
+      "cmd": [
+        "xterm",
+        "-fa",
+        "Monospace",
+        "-fs",
+        "12",
+        "-e",
+        "sh",
+        "-c",
+        "at-gaming-setup; echo; printf 'Press Enter to close...'; read x"
+      ]
+    },
+    {
+      "id": "rescan",
+      "label": "Rescan Games",
+      "desc": "Look for new ROMs and USB drives",
+      "internal": "rescan"
+    },
+    {
+      "id": "terminal",
+      "label": "Terminal",
+      "desc": "Advanced",
+      "cmd": [
+        "xterm",
+        "-fa",
+        "Monospace",
+        "-fs",
+        "12"
+      ]
+    },
+    {
+      "id": "reboot",
+      "label": "Restart",
+      "desc": "",
+      "confirm": true,
+      "cmd": [
+        "sh",
+        "-c",
+        "systemctl reboot || sudo -n systemctl reboot"
+      ]
+    },
+    {
+      "id": "poweroff",
+      "label": "Power Off",
+      "desc": "",
+      "confirm": true,
+      "cmd": [
+        "sh",
+        "-c",
+        "systemctl poweroff || sudo -n systemctl poweroff"
+      ]
+    }
+  ]
+}

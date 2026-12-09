@@ -1,0 +1,25 @@
+#!/bin/sh
+# AT Gaming - live-build configuration.
+# NOTE: "noauto" is required, otherwise `lb config` re-runs this script recursively.
+set -e
+
+lb config noauto \
+  --mode debian \
+  --distribution trixie \
+  --architectures amd64 \
+  --linux-flavours amd64 \
+  --archive-areas "main contrib non-free non-free-firmware" \
+  --binary-images iso-hybrid \
+  --bootloaders "syslinux,grub-efi" \
+  --debian-installer none \
+  --apt-recommends false \
+  --security true \
+  --updates true \
+  --firmware-chroot true \
+  --firmware-binary true \
+  --memtest none \
+  --iso-application "AT Gaming" \
+  --iso-volume "AT_GAMING" \
+  --iso-publisher "AT Gaming" \
+  --bootappend-live "boot=live components quiet splash hostname=atgaming username=gamer persistence" \
+  "${@}"

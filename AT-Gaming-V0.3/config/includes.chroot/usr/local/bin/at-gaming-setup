@@ -1,0 +1,22 @@
+#!/bin/sh
+# Hardware report + emulator status. Run from Settings -> Hardware report.
+echo "AT Gaming - hardware report"
+echo "=============================="
+inxi -Gxx 2>/dev/null || lspci -nnk | grep -A3 -Ei 'VGA|3D|Display'
+echo
+echo "Vulkan:"
+vulkaninfo --summary 2>/dev/null | grep -E 'deviceName|apiVersion|driverName' | head -n 9 \
+  || echo "  vulkaninfo not available or no Vulkan device found"
+echo
+echo "Installed emulators:"
+for f in /opt/at-gaming/installed.json "$HOME/.local/share/at-gaming/installed.json"; do
+  [ -f "$f" ] && { echo "  ($f)"; cat "$f"; echo; }
+done
+[ -f /usr/share/at-gaming/missing-packages.txt ] && [ -s /usr/share/at-gaming/missing-packages.txt ] && {
+  echo "Optional packages missing from this build:"
+  sed 's/^/  /' /usr/share/at-gaming/missing-packages.txt
+}
+echo
+echo "Hybrid GPU (Mesa):  DRI_PRIME=1 <application>"
+echo "NVIDIA card: use Settings > Install NVIDIA Driver (installed system only)."
+echo "PS3 needs firmware from Sony (PS3UPDAT.PUP); PS2 needs your own BIOS. Nothing is bundled."

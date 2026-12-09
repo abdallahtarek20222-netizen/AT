@@ -1,0 +1,12 @@
+[Unit]
+Description=AT Gaming session auto-login setup
+After=live-config.service
+Before=display-manager.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/at-session-setup
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

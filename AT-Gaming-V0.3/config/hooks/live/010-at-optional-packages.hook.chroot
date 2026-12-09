@@ -1,0 +1,19 @@
+#!/bin/sh
+# Install non-critical packages one by one; a renamed/missing package must not break the ISO build.
+export DEBIAN_FRONTEND=noninteractive
+LIST=/usr/share/at-gaming/optional-packages.txt
+MISSING=/usr/share/at-gaming/missing-packages.txt
+
+apt-get update || true
+: > "$MISSING"
+
+tr -d '\r' < "$LIST" | grep -v '^[[:space:]]*#' | grep -v '^[[:space:]]*$' | while read -r pkg; do
+  if apt-get install -y --no-install-recommends "$pkg" >/dev/null 2>&1; then
+    echo "[at-gaming] installed optional package: $pkg"
+  else
+    echo "[at-gaming] WARNING: optional package not installed: $pkg"
+    echo "$pkg" >> "$MISSING"
+  fi
+done
+
+exit 0

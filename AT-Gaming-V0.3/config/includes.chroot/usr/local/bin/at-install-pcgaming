@@ -1,0 +1,24 @@
+#!/bin/sh
+# Install Steam (with Proton), Lutris and Heroic from Flathub for the current user.
+# Everything goes into ~/.local/share/flatpak, so it is kept on the disk of an installed system.
+set -e
+
+if [ -d /run/live ]; then
+  echo "NOTE: you are running from the installation medium. Games you download now are lost when you"
+  echo "restart. Install AT Gaming to the disk first (Settings > Install to Disk)."
+  echo
+fi
+if ! command -v flatpak >/dev/null 2>&1; then echo "flatpak is not available in this build."; exit 1; fi
+
+echo "Adding the Flathub store..."
+flatpak --user remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+
+for app in com.valvesoftware.Steam net.lutris.Lutris com.heroicgameslauncher.hgl; do
+  echo
+  echo "Installing $app (this can take several minutes)..."
+  flatpak --user install -y --noninteractive flathub "$app" || echo "FAILED: $app"
+done
+
+echo
+echo "Done. Open the PC Games tile, then Steam / Lutris / Heroic."
+echo "Steam: sign in, then in Settings > Compatibility enable Steam Play for all titles (Proton)."

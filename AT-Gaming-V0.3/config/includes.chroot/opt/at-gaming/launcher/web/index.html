@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AT Gaming</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div id="app" data-screen="home">
+  <div id="bg"><div id="hero-art"></div><div id="art"></div><div class="streaks"></div></div>
+
+  <header id="top">
+    <div class="brand">
+      <div class="logo">AT</div>
+      <div class="brand-text">
+        <div class="brand-name">AT Gaming</div>
+        <div class="brand-tag">Play More ... Without Limits</div>
+      </div>
+    </div>
+    <div class="status">
+      <span id="pad-ind" class="ind off"></span>
+      <span id="clock">--:--</span>
+      <span id="net-ind" class="ind"></span>
+      <span id="gear-ind" class="ind"></span>
+    </div>
+  </header>
+
+  <div id="tagline">Your Gaming Console<i></i></div>
+
+  <section id="home">
+    <div id="systems" class="systems"></div>
+    <div class="row-head">
+      <span class="rh-left"><span id="rh-ico"></span><b>Recent Games</b></span>
+      <span id="see-all" class="see-all">See All &rarr;</span>
+    </div>
+    <div id="recent" class="cards"></div>
+    <div id="empty-recent" class="empty">No games yet. Copy your games to <code>~/ROMs/&lt;system&gt;/</code> or plug in a USB drive labelled <code>AT_ROMS</code>.</div>
+  </section>
+
+  <section id="library">
+    <div class="lib-head"><span id="lib-title"></span><span id="lib-count"></span></div>
+    <div id="lib-note" class="lib-note"></div>
+    <div id="grid" class="grid"></div>
+  </section>
+
+  <section id="list-screen">
+    <div class="lib-head"><span id="list-title"></span></div>
+    <div id="list" class="list"></div>
+  </section>
+
+  <footer id="hints">
+    <span class="hint"><i class="hb dpad"></i>Navigate</span>
+    <span class="hint"><i class="hb">A</i>Select</span>
+    <span class="hint"><i class="hb">B</i>Back</span>
+    <span class="hint"><i class="hb menu">&#9776;</i>Menu</span>
+    <span class="hint"><i class="hb star">&#9733;</i>Favorites</span>
+    <span class="ver"><b>AT</b>AT Gaming <span id="ver">V0.3</span></span>
+  </footer>
+
+  <div id="modal" class="hidden"><div class="panel"><div id="modal-title"></div><div id="modal-list" class="list"></div></div></div>
+  <div id="playing" class="hidden"><div class="spin"></div><div id="playing-title"></div><div class="small">Starting emulator&hellip;</div></div>
+  <div id="toast" class="hidden"></div>
+</div>
+<script src="/app.js"></script>
+</body>
+</html>

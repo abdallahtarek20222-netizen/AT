@@ -1,0 +1,25 @@
+#!/bin/sh
+# Run a Windows .exe with Wine. One separate Wine prefix per game folder (saves and settings stay with the game).
+EXE="$1"
+if [ ! -f "$EXE" ]; then echo "File not found: $EXE" >&2; exit 1; fi
+
+WINE=""
+for c in wine wine64; do
+  if command -v "$c" >/dev/null 2>&1; then WINE="$c"; break; fi
+done
+if [ -z "$WINE" ]; then
+  echo "Wine is not installed in this build. Use Settings > Install PC Gaming (Lutris / Steam) instead." >&2
+  exit 1
+fi
+
+DIR="$(cd "$(dirname "$EXE")" && pwd)"
+NAME="$(basename "$DIR" | sed 's/[^A-Za-z0-9._-]/_/g')"
+[ -n "$NAME" ] || NAME=default
+export WINEPREFIX="${AT_PREFIX_DIR:-$HOME/.local/share/at-gaming/prefixes}/$NAME"
+export WINEDEBUG="${WINEDEBUG:--all}"
+# Avoid first-run pop-up dialogs (Mono/Gecko downloads) that a controller cannot answer.
+export WINEDLLOVERRIDES="${WINEDLLOVERRIDES:-mscoree,mshtml=}"
+mkdir -p "$WINEPREFIX"
+
+cd "$DIR" || exit 1
+exec "$WINE" start /wait /unix "$EXE"

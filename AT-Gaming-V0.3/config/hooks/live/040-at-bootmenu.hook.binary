@@ -1,0 +1,15 @@
+#!/bin/sh
+# Binary stage (runs on the build machine, inside the build directory):
+# product wording in the boot menus (BIOS and UEFI).
+[ -d binary ] || exit 0
+for f in binary/isolinux/*.cfg binary/boot/grub/*.cfg; do
+  [ -f "$f" ] || continue
+  sed -i \
+    -e 's/Live system (amd64 fail-safe mode)/AT Gaming (safe graphics)/g' \
+    -e 's/Live system (amd64)/AT Gaming/g' \
+    -e 's/Live system/AT Gaming/g' \
+    -e 's/Debian GNU\/Linux/AT Gaming/g' \
+    -e 's/Debian Live/AT Gaming/g' \
+    -e 's/Debian/AT Gaming/g' "$f"
+done
+exit 0

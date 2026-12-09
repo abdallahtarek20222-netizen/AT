@@ -1,0 +1,67 @@
+# AT Gaming boot animation: pulsing logo + sliding light on a loader track.
+Window.SetBackgroundTopColor(0.024, 0.04, 0.12);
+Window.SetBackgroundBottomColor(0.03, 0.09, 0.26);
+
+sw = Window.GetWidth();
+sh = Window.GetHeight();
+cx = sw / 2;
+
+# scale everything relative to a 1080p-high screen (never below 0.6)
+k = sh / 1080;
+if (k < 0.6) k = 0.6;
+
+logo_img = Image("logo.png");
+logo_img = logo_img.Scale(logo_img.GetWidth() * k, logo_img.GetHeight() * k);
+logo = Sprite(logo_img);
+logo.SetX(cx - logo_img.GetWidth() / 2);
+logo.SetY(sh * 0.50 - logo_img.GetHeight() - 20 * k);
+
+title_img = Image("title.png");
+title_img = title_img.Scale(title_img.GetWidth() * k, title_img.GetHeight() * k);
+title = Sprite(title_img);
+title.SetX(cx - title_img.GetWidth() / 2);
+title.SetY(sh * 0.50 + 10 * k);
+
+tag_img = Image("tagline.png");
+tag_img = tag_img.Scale(tag_img.GetWidth() * k, tag_img.GetHeight() * k);
+tag = Sprite(tag_img);
+tag.SetX(cx - tag_img.GetWidth() / 2);
+tag.SetY(sh * 0.50 + 75 * k);
+
+track_img = Image("track.png");
+track_img = track_img.Scale(track_img.GetWidth() * k, track_img.GetHeight() * k);
+track = Sprite(track_img);
+track_x = cx - track_img.GetWidth() / 2;
+track_y = sh * 0.50 + 170 * k;
+track.SetX(track_x);
+track.SetY(track_y);
+
+glow_img = Image("glow.png");
+glow_img = glow_img.Scale(glow_img.GetWidth() * k, glow_img.GetHeight() * k);
+glow = Sprite(glow_img);
+glow.SetY(track_y);
+glow.SetOpacity(0.0);
+
+frame = 0;
+
+fun refresh_callback() {
+  frame++;
+
+  # logo pulse (about 3 s per cycle at 50 fps)
+  logo.SetOpacity(0.78 + 0.22 * Math.Sin(frame / 24.0));
+
+  # light slides left -> right across the track, then repeats
+  period = 90;
+  p = (frame % period) / period;
+  gw = glow_img.GetWidth();
+  glow.SetX(track_x - gw + p * (track_img.GetWidth() + gw));
+  glow.SetOpacity(1.0);
+}
+
+Plymouth.SetRefreshFunction(refresh_callback);
+
+# keep the text hidden: password prompts are not needed on a live ISO
+fun display_normal_callback() { }
+fun display_message_callback(text) { }
+Plymouth.SetDisplayNormalFunction(display_normal_callback);
+Plymouth.SetMessageFunction(display_message_callback);

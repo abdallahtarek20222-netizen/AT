@@ -1,0 +1,31 @@
+#!/bin/sh
+# Runs at boot (before the display manager): sign the first user in automatically
+# and start the AT Gaming session. Works on the live medium and on an installed disk.
+# To get a normal login screen instead:  sudo touch /etc/at-gaming/no-autologin
+USER_NAME="$(getent passwd 1000 | cut -d: -f1)"
+[ -n "$USER_NAME" ] || exit 0
+
+mkdir -p /etc/lightdm/lightdm.conf.d
+if [ -e /etc/at-gaming/no-autologin ]; then
+  cat > /etc/lightdm/lightdm.conf.d/99-at-gaming.conf <<EOF
+[Seat:*]
+autologin-user=
+user-session=at-gaming
+EOF
+else
+  cat > /etc/lightdm/lightdm.conf.d/99-at-gaming.conf <<EOF
+[Seat:*]
+autologin-user=$USER_NAME
+autologin-user-timeout=0
+autologin-session=at-gaming
+user-session=at-gaming
+EOF
+fi
+
+# Controllers / GPU / audio access.
+for g in audio video input render plugdev bluetooth netdev; do
+  if getent group "$g" >/dev/null 2>&1; then
+    adduser "$USER_NAME" "$g" >/dev/null 2>&1 || true
+  fi
+done
+exit 0

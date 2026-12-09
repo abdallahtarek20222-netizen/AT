@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=AT Gaming
+Description=AT Gaming boot animation
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/at-gaming
+ScriptFile=/usr/share/plymouth/themes/at-gaming/at-gaming.script

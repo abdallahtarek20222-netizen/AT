@@ -1,0 +1,51 @@
+#!/bin/sh
+# AT Gaming session: openbox + local launcher backend + kiosk browser.
+LOGDIR="$HOME/.cache/at-gaming"
+mkdir -p "$LOGDIR" "$HOME/.config/at-gaming" "$HOME/ROMs"
+exec >"$LOGDIR/session.log" 2>&1
+
+export XDG_CURRENT_DESKTOP=AT-Gaming
+export SDL_GAMECONTROLLER_ALLOW_BACKGROUND_EVENTS=1
+PORT="${AT_PORT:-8765}"
+URL="http://127.0.0.1:$PORT/"
+
+# Screen blanking off, hide the mouse cursor when idle.
+xset s off -dpms s noblank || true
+command -v unclutter >/dev/null 2>&1 && unclutter -idle 3 &
+
+# Default ROM folders (one per system).
+for d in ps4 ps3 ps2 ps1 psp nintendo pc; do mkdir -p "$HOME/ROMs/$d"; done
+
+openbox &
+
+python3 /opt/at-gaming/launcher/server.py &
+
+# Wait (max ~20 s) for the backend to answer.
+i=0
+while [ "$i" -lt 40 ]; do
+  curl -fs "$URL" >/dev/null 2>&1 && break
+  i=$((i + 1)); sleep 0.5
+done
+
+BROWSER=chromium
+command -v chromium >/dev/null 2>&1 || BROWSER=chromium-browser
+
+run_browser() {
+  "$BROWSER" --kiosk --app="$URL" \
+    --user-data-dir="$HOME/.config/at-launcher-browser" \
+    --no-first-run --noerrdialogs --disable-infobars \
+    --disable-session-crashed-bubble --disable-translate \
+    --password-store=basic --overscroll-history-navigation=0 \
+    --autoplay-policy=no-user-gesture-required "$@"
+}
+
+# Keep the launcher alive. If the browser dies instantly (e.g. sandbox problem
+# in a live system) retry once with --no-sandbox.
+while true; do
+  start=$(date +%s)
+  run_browser
+  if [ $(( $(date +%s) - start )) -lt 4 ]; then
+    run_browser --no-sandbox
+  fi
+  sleep 1
+done

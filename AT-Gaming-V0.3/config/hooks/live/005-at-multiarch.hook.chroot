@@ -1,0 +1,5 @@
+#!/bin/sh
+# 32-bit libraries are needed by many older Windows games (Wine). Non-fatal.
+dpkg --add-architecture i386 || echo "[at-gaming] WARNING: could not enable i386 packages"
+apt-get update || true
+exit 0

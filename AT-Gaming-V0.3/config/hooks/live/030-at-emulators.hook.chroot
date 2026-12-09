@@ -1,0 +1,8 @@
+#!/bin/sh
+# Download emulators into the image (needs internet during `lb build`).
+# Delete this hook for a small ISO; users can then run `at-install-emulators` after boot.
+# Failures never stop the build.
+mkdir -p /opt/at-gaming
+/usr/local/bin/at-install-emulators --system --build \
+  || echo "[at-gaming] WARNING: emulator download failed; run at-install-emulators after boot."
+exit 0

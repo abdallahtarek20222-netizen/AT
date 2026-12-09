@@ -1,0 +1,9 @@
+#!/bin/sh
+# Enable the AT Gaming Plymouth boot animation (non-fatal: a failure just means a plain text boot).
+if command -v plymouth-set-default-theme >/dev/null 2>&1; then
+  plymouth-set-default-theme at-gaming || echo "[at-gaming] WARNING: could not set plymouth theme"
+  update-initramfs -u -k all || echo "[at-gaming] WARNING: update-initramfs failed"
+else
+  echo "[at-gaming] WARNING: plymouth not installed; no boot animation"
+fi
+exit 0

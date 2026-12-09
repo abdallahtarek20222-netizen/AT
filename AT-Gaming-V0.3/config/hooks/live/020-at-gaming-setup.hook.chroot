@@ -1,0 +1,17 @@
+#!/bin/sh
+set -e
+
+chmod 0755 /usr/local/bin/at-gaming-setup \
+           /usr/local/bin/at-session \
+           /usr/local/bin/at-session-setup \
+           /usr/local/bin/at-install-emulators \
+           /usr/local/bin/at-install-pcgaming \
+           /usr/local/bin/at-install-nvidia \
+           /usr/local/bin/at-run-windows \
+           /opt/at-gaming/launcher/server.py
+
+# Session-config runs after live-config and before the display manager.
+systemctl enable at-gaming-session-config.service
+systemctl enable NetworkManager.service || true
+systemctl set-default graphical.target || true
+

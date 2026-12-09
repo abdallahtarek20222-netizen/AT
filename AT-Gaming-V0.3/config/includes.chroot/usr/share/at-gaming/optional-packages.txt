@@ -1,0 +1,51 @@
+# Best-effort packages (one per line). If one is missing from the Debian archive the
+# build continues and the name is recorded in /usr/share/at-gaming/missing-packages.txt.
+firmware-linux-nonfree
+firmware-intel-graphics
+firmware-brcm80211
+firmware-sof-signed
+mesa-va-drivers
+libvulkan1
+libxcb-cursor0
+libsdl2-2.0-0
+libopenal1
+libpulse0
+libasound2t64
+libfuse2t64
+fuse3
+libevdev2
+libgbm1
+retroarch
+retroarch-assets
+libretro-core-info
+unclutter-xfixes
+udisks2
+ntfs-3g
+exfatprogs
+p7zip-full
+7zip
+nvtop
+fonts-noto-core
+fonts-noto-color-emoji
+bluez
+blueman
+steam-devices
+gamemode
+
+# installer
+calamares
+calamares-settings-debian
+# Windows games: Wine (+32-bit support) and the sandbox pieces Flatpak apps (Steam, Lutris, Heroic) need
+wine
+wine64
+libwine:i386
+wine32:i386
+winetricks
+cabextract
+libgl1-mesa-dri:i386
+mesa-vulkan-drivers:i386
+libvulkan1:i386
+bubblewrap
+xdg-dbus-proxy
+xdg-desktop-portal
+xdg-desktop-portal-gtk

@@ -1,0 +1,77 @@
+# Core packages: every name here must exist in Debian 13 (trixie) or the build stops.
+# Anything less certain lives in /usr/share/at-gaming/optional-packages.txt and is
+# installed best-effort by hooks/live/010-at-optional-packages.hook.chroot.
+
+# --- base system ---
+live-boot
+live-config
+systemd-sysv
+linux-image-amd64
+sudo
+ca-certificates
+curl
+wget
+git
+unzip
+python3
+pciutils
+usbutils
+dmidecode
+inxi
+htop
+xterm
+xdotool
+
+# --- firmware (names that are stable in trixie) ---
+firmware-linux
+firmware-misc-nonfree
+firmware-amd-graphics
+firmware-realtek
+firmware-iwlwifi
+firmware-atheros
+
+# --- graphics / X11 ---
+xserver-xorg
+xserver-xorg-video-all
+xserver-xorg-input-all
+xinit
+x11-xserver-utils
+openbox
+lightdm
+lightdm-gtk-greeter
+mesa-utils
+mesa-vulkan-drivers
+libgl1-mesa-dri
+vulkan-tools
+
+# --- boot animation ---
+plymouth
+
+# --- launcher UI (kiosk browser) ---
+chromium
+fonts-liberation
+
+# --- network / audio ---
+network-manager
+network-manager-gnome
+pipewire
+pipewire-pulse
+wireplumber
+pavucontrol
+alsa-utils
+
+# --- controllers ---
+joystick
+
+# --- misc ---
+flatpak
+
+# --- installer support (Calamares itself is in optional-packages.txt) ---
+grub-pc-bin
+grub-efi-amd64-bin
+efibootmgr
+parted
+gdisk
+dosfstools
+rsync
+squashfs-tools
