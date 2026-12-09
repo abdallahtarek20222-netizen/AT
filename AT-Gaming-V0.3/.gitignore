@@ -1,0 +1,15 @@
+*.iso
+*.log
+out/
+.build/
+.chroot/
+.binary/
+.cache/
+chroot/
+binary/
+cache/
+config/binary
+config/bootstrap
+config/chroot
+config/common
+config/source
